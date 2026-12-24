@@ -24,6 +24,27 @@ test("production rejects missing and development credentials without exposing se
   assert.deepEqual(productionEnvProblems(production), []);
 });
 
+test("demo deployments require explicit opt-in and a matching test key pair", () => {
+  const demo = {
+    ...production,
+    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_example",
+    CLERK_SECRET_KEY: "sk_test_example",
+  };
+  assert.equal(productionEnvProblems(demo).length, 2);
+  const optedIn = { ...demo, ALLOW_CLERK_TEST_KEYS: "true" };
+  assert.deepEqual(productionEnvProblems(optedIn), []);
+  assert.equal(
+    productionEnvProblems({ ...optedIn, CLERK_SECRET_KEY: "sk_live_example" })
+      .length,
+    1,
+  );
+  assert.ok(
+    productionEnvProblems({ ...optedIn, DATABASE_URL: direct }).some(
+      (message) => message.includes("6543"),
+    ),
+  );
+});
+
 test("production requires a protected runtime transaction pooler", () => {
   assert.ok(
     productionEnvProblems({ ...production, DATABASE_URL: direct }).some(

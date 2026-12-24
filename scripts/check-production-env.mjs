@@ -60,14 +60,19 @@ function supabaseConnection(value, name, port, errors) {
 export function productionEnvProblems(env, { migration = false } = {}) {
   const errors = [];
   if (!migration) {
-    if (!env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.match(/^pk_live_.+/)) {
+    const mode = env.ALLOW_CLERK_TEST_KEYS === "true" ? "test" : "live";
+    if (
+      !env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.match(
+        new RegExp(`^pk_${mode}_\\S+$`),
+      )
+    ) {
       errors.push(
-        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY must be a Clerk production publishable key (pk_live_).",
+        `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY must be a Clerk ${mode} publishable key (pk_${mode}_).`,
       );
     }
-    if (!env.CLERK_SECRET_KEY?.match(/^sk_live_.+/)) {
+    if (!env.CLERK_SECRET_KEY?.match(new RegExp(`^sk_${mode}_\\S+$`))) {
       errors.push(
-        "CLERK_SECRET_KEY must be a Clerk production secret key (sk_live_).",
+        `CLERK_SECRET_KEY must be a Clerk ${mode} secret key (sk_${mode}_).`,
       );
     }
     for (const [name, path] of [

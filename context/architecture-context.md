@@ -227,7 +227,7 @@ NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
 ```
 Keep real values in `.env.local` (git-ignored). Maintain a committed `.env.example` with empty values.
 
-For Vercel production, use a separate Supabase production database, a transaction pooler URL for runtime, and a direct or session pooler URL only for the migration job. Use Clerk production keys on the owned production domain. The production configuration check rejects missing/development keys and invalid database URLs; the production migration command requires explicit process environment variables targeting the same Supabase project. Production migrations run before deployment, separately from builds.
+For Vercel production, use a separate Supabase production database, a transaction pooler URL for runtime, and a direct or session pooler URL only for the migration job. Use Clerk production keys on the owned production domain. Temporary demos on `*.vercel.app` can opt into a matching test key pair with `ALLOW_CLERK_TEST_KEYS=true` in Vercel's Production environment. Database validation remains required in either mode. The production migration command requires explicit process environment variables targeting the same Supabase project. Migrations run before deployment, separately from builds.
 
 ## Invariants (never break these)
 1. **Ownership:** every Server Action and data fetch must verify the chart belongs to the signed-in user (`chart.userId === userId`). Never trust ids sent from the client without checking ownership.

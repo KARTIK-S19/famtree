@@ -30,7 +30,20 @@ Family Tree Builder is a private family history app built with Next.js, Clerk, P
 
 ## Production deployment on Vercel
 
-The following steps require access to your Clerk, Supabase, domain/DNS, and Vercel accounts. A development preview can use separate test credentials and a development database. Public production must use production credentials. Each family's tree data is protected through authenticated ownership checks.
+### Temporary deployment on `*.vercel.app`
+
+For a demo before you buy a domain, link this project to Vercel and set these variables in the project's **Production** environment:
+
+| Variable                            | Demo value                                                                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `ALLOW_CLERK_TEST_KEYS`             | `true`                                                                                                                   |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Development publishable key (`pk_test_…`)                                                                                |
+| `CLERK_SECRET_KEY`                  | Secret key from the same development instance (`sk_test_…`)                                                              |
+| `DATABASE_URL`                      | Migrated demo database's Supabase transaction pooler URL on port `6543`, with `pgbouncer=true` and `sslmode=verify-full` |
+
+Redeploy with `npx vercel@latest deploy --prod` and test sign-in on the assigned URL. Here `--prod` selects the Vercel deployment environment. Clerk still uses its development instance and its usage limits apply. When you switch to live Clerk keys on your own domain, remove `ALLOW_CLERK_TEST_KEYS` and redeploy.
+
+For a live Clerk deployment, follow the steps below. They require access to your Clerk, Supabase, domain/DNS, and Vercel accounts. Each family's tree data is protected through authenticated ownership checks.
 
 ### 1. Create production services
 
@@ -54,7 +67,7 @@ Keep `DIRECT_URL` in the migration job's environment, separate from the deployed
 
 The application and Prisma migration configuration automatically use `verify-full` for Supabase connections with the included public [Supabase CA certificate](https://supabase.com/docs/guides/platform/ssl-enforcement). The certificate is included in deployed server files. If Supabase rotates its CA, obtain the new certificate from the project's Database Settings and update the bundled certificate.
 
-The Vercel production build automatically checks the runtime variables and rejects missing values, development Clerk keys, and invalid database URL settings. `.env*` files containing secrets are ignored by Git and excluded from Vercel CLI uploads. Enter secrets in the provider's environment settings or your own secure terminal. Never commit them.
+The Vercel production build checks the runtime variables. Live Clerk keys are required by default, and test keys require the demo opt-in above. Invalid database URL settings are rejected in both modes. `.env*` files containing secrets are ignored by Git and excluded from Vercel CLI uploads. Enter secrets in the provider's environment settings or your own secure terminal. Never commit them.
 
 ### 3. Apply production migrations before deploying
 
