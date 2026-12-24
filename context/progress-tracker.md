@@ -98,6 +98,7 @@ Prepare production configuration, safe migration commands, deployment instructio
 ---
 
 ## Completed
+- Kept the relationship toolbar visible with a fixed height and disabled person actions until selection. The desktop editor opens below the toolbar.
 - Added an explicit Vercel demo opt-in for Clerk test key pairs, with database checks still required and live keys still the default. Documented the setup in the README.
 - Diagnosed the reported Supabase TLS certificate-chain failure after `sslmode=require` was enabled. Downloaded the public CA from Supabase's official documentation, verified a TLS read-only query, and configured the application and migration client to use hostname-verified TLS with that CA.
 - Added release setup scripts, a production credential and database URL guard, Node.js 22 pin, deployment exclusions, and detailed Vercel/Clerk/Supabase instructions. Prisma schema validation, generation, and development migration status/diff passed. Found npm advisory findings and am applying compatible transitive dependency patches before the final build.

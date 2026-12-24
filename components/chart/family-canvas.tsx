@@ -8,7 +8,6 @@ import {
   ChevronDown,
   Download,
   LayoutDashboard,
-  Network,
   RectangleHorizontal,
   RectangleVertical,
 } from "lucide-react";
@@ -347,41 +346,31 @@ function Canvas({
         </div>
       </div>
       {view === "canvas" && (
-        <div
-          className={`flex shrink-0 flex-wrap items-center gap-3 border-b border-border bg-surface px-4 py-2 sm:px-6 ${sidebarOpen ? "lg:mr-[380px]" : ""}`}
-        >
-          {selectedId && selected && (
-            <RelativeControls
-              key={`${selectedId}:${relativeRequest?.kind ?? "toolbar"}:${relativeRequest?.existingPersonId ?? "new"}`}
-              chartId={chartId}
-              personId={selectedId}
-              personName={selected.data.name}
-              isRoot={selected.data.isRoot}
-              edges={edges}
-              nodes={nodes}
-              initialKind={relativeRequest?.kind}
-              existingPersonId={relativeRequest?.existingPersonId}
-              onDialogOpen={() => {
-                flush();
-                setSidebarOpen(false);
-              }}
-              onDialogClose={() => setRelativeRequest(null)}
-              onOptimistic={onOptimistic}
-              onRollback={onRollback}
-              onChanged={() => {
-                setSelectedId(null);
-                setRelativeRequest(null);
-                setSidebarOpen(false);
-                router.refresh();
-              }}
-            />
-          )}
-          {!selected && (
-            <span className="flex items-center gap-2 text-xs font-medium text-muted-foreground sm:text-sm">
-              <Network className="size-4 text-primary" aria-hidden="true" />
-              {nodes.length} {nodes.length === 1 ? "member" : "members"}
-            </span>
-          )}
+        <div className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-surface px-4 sm:px-6">
+          <RelativeControls
+            key={`${selectedId}:${relativeRequest?.kind ?? "toolbar"}:${relativeRequest?.existingPersonId ?? "new"}`}
+            chartId={chartId}
+            personId={selected?.id}
+            personName={selected?.data.name}
+            isRoot={selected?.data.isRoot ?? false}
+            edges={edges}
+            nodes={nodes}
+            initialKind={relativeRequest?.kind}
+            existingPersonId={relativeRequest?.existingPersonId}
+            onDialogOpen={() => {
+              flush();
+              setSidebarOpen(false);
+            }}
+            onDialogClose={() => setRelativeRequest(null)}
+            onOptimistic={onOptimistic}
+            onRollback={onRollback}
+            onChanged={() => {
+              setSelectedId(null);
+              setRelativeRequest(null);
+              setSidebarOpen(false);
+              router.refresh();
+            }}
+          />
           <div className="ml-auto shrink-0">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

@@ -93,6 +93,7 @@ Rules:
 - **Add relative:** a plus button on each node opens the Add Relative menu. Dragging between node handles opens a relationship selection dialog to connect existing people.
 
 ### Add Relative menu
+The canvas relationship toolbar stays visible in a fixed-height row. Person actions are disabled until a node is selected, and the orientation selector stays available.
 A popover or dropdown anchored to the selected node:
 - Mother, Father, Sibling, Spouse, Child (default options with simple icons)
 - Divider, then **"Custom relationship..."** which opens a small dialog:

@@ -127,7 +127,7 @@ export function MemberSidebar({
         className={
           mobile
             ? "max-h-[85dvh] data-[side=bottom]:h-[85dvh] w-full overflow-hidden rounded-t-2xl bg-surface"
-            : "w-full max-w-[380px] overflow-hidden bg-surface"
+            : "w-full max-w-[380px] overflow-hidden bg-surface data-[side=right]:top-28 data-[side=right]:h-auto"
         }
         onInteractOutside={(event) => {
           if (!mobile) event.preventDefault();

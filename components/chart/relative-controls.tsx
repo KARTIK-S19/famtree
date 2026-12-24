@@ -22,8 +22,8 @@ import {
 
 interface RelativeControlsProps {
   chartId: string;
-  personId: string;
-  personName: string;
+  personId?: string;
+  personName?: string;
   isRoot: boolean;
   edges: RelationshipFlowEdge[];
   nodes: PersonFlowNode[];
@@ -70,8 +70,17 @@ export function RelativeControls({
 
   return (
     <div className="min-w-0 flex-1 text-sm">
-      <div className="flex items-center gap-2 overflow-x-auto whitespace-nowrap md:flex-wrap md:overflow-visible">
-        <span className="mr-2 font-medium">{personName}</span>
+      <div
+        role="group"
+        aria-label="Relationship actions"
+        className="flex items-center gap-2 overflow-x-auto whitespace-nowrap py-1"
+      >
+        <span
+          className="w-28 shrink-0 truncate font-medium text-muted-foreground"
+          title={personName ?? "Select a person to edit relationships"}
+        >
+          {personName ?? "Select a person"}
+        </span>
         {relativeKinds.map((option) => (
           <Button
             key={option}
@@ -79,6 +88,7 @@ export function RelativeControls({
             size="sm"
             variant="outline"
             disabled={
+              !personId ||
               pending ||
               ((option === "Mother" || option === "Father") &&
                 hasParent(option))
@@ -95,18 +105,17 @@ export function RelativeControls({
               : `Add ${option.toLowerCase()}`}
           </Button>
         ))}
-        {!isRoot && (
-          <Button
-            size="sm"
-            variant="destructive"
-            onClick={() => {
-              onDialogOpen();
-              setDeleting(true);
-            }}
-          >
-            Delete person
-          </Button>
-        )}
+        <Button
+          size="sm"
+          variant="destructive"
+          disabled={!personId || isRoot || pending}
+          onClick={() => {
+            onDialogOpen();
+            setDeleting(true);
+          }}
+        >
+          Delete person
+        </Button>
       </div>
       <Dialog
         open={kind !== null}
@@ -136,7 +145,7 @@ export function RelativeControls({
               event.preventDefault();
               const form = new FormData(event.currentTarget);
               const selectedKind = kind;
-              if (!selectedKind) return;
+              if (!selectedKind || !personId) return;
               const anchor = nodes.find((node) => node.id === personId);
               if (!anchor) return;
               const name =
@@ -294,7 +303,8 @@ export function RelativeControls({
           <Button
             variant="destructive"
             disabled={pending}
-            onClick={() =>
+            onClick={() => {
+              if (!personId || isRoot) return;
               startTransition(async () => {
                 try {
                   const result = await deletePerson(chartId, personId);
@@ -307,8 +317,8 @@ export function RelativeControls({
                 } catch {
                   toast.error("Could not delete the person.");
                 }
-              })
-            }
+              });
+            }}
           >
             Delete person
           </Button>
