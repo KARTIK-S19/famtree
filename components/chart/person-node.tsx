@@ -1,11 +1,12 @@
 import { memo, useContext } from "react";
 import { Handle, Position, type NodeProps } from "@xyflow/react";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { PersonAvatar } from "@/components/chart/person-avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -26,7 +27,7 @@ export const PersonNode = memo(function PersonNode({
       ? `BY ${data.birthYear}`
       : ""
     : [data.birthYear, data.deathYear].filter(Boolean).join(" – ") ||
-    "Passed away";
+      "Passed away";
   return (
     <div
       className={`relative flex items-center rounded-xl border shadow-lg transition-colors hover:bg-surface-elevated ${data.isLiving ? "bg-surface" : "bg-background"} ${portrait ? "h-[144px] w-32 flex-col justify-center gap-2 px-2 pt-5 pb-2 text-center" : "w-[220px] min-h-20 gap-3 py-3 pr-9 pl-3"} ${data.isRoot ? "border-primary ring-2 ring-primary/60" : "border-border"} ${selected ? "outline-2 outline-offset-2 outline-ring" : ""}`}
@@ -86,7 +87,7 @@ export const PersonNode = memo(function PersonNode({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              aria-label={`Add relative to ${data.name}`}
+              aria-label={`Actions for ${data.name}`}
               className="nodrag nopan absolute top-1 right-1 flex size-7 items-center justify-center rounded-md text-primary hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-ring"
               onClick={(event) => event.stopPropagation()}
             >
@@ -109,6 +110,17 @@ export const PersonNode = memo(function PersonNode({
                   : `Add ${kind.toLowerCase()}`}
               </DropdownMenuItem>
             ))}
+            {!data.isRoot && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  onSelect={() => menu.onDelete(id)}
+                >
+                  <Trash2 aria-hidden="true" /> Delete person
+                </DropdownMenuItem>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       )}

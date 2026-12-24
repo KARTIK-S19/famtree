@@ -98,6 +98,8 @@ Prepare production configuration, safe migration commands, deployment instructio
 ---
 
 ## Completed
+- Added a visible Delete person button to the profile panel for non-root people. It opens the same confirmation as the node menu.
+- Added Delete person to the menu on each non-root node, using the existing confirmation and deletion action.
 - Kept the relationship toolbar visible with a fixed height and disabled person actions until selection. The desktop editor opens below the toolbar.
 - Added an explicit Vercel demo opt-in for Clerk test key pairs, with database checks still required and live keys still the default. Documented the setup in the README.
 - Diagnosed the reported Supabase TLS certificate-chain failure after `sslmode=require` was enabled. Downloaded the public CA from Supabase's official documentation, verified a TLS read-only query, and configured the application and migration client to use hostname-verified TLS with that CA.

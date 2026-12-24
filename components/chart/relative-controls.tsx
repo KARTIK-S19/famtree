@@ -28,6 +28,7 @@ interface RelativeControlsProps {
   edges: RelationshipFlowEdge[];
   nodes: PersonFlowNode[];
   initialKind?: Kind;
+  initialDeleting?: boolean;
   existingPersonId?: string;
   onDialogOpen: () => void;
   onDialogClose: () => void;
@@ -44,6 +45,7 @@ export function RelativeControls({
   edges,
   nodes,
   initialKind,
+  initialDeleting = false,
   existingPersonId,
   onDialogOpen,
   onDialogClose,
@@ -53,7 +55,7 @@ export function RelativeControls({
 }: RelativeControlsProps) {
   const [kind, setKind] = useState<Kind | null>(initialKind ?? null);
   const [linkedId, setLinkedId] = useState(existingPersonId ?? "");
-  const [deleting, setDeleting] = useState(false);
+  const [deleting, setDeleting] = useState(initialDeleting);
   const [pending, startTransition] = useTransition();
   const existingPerson = nodes.find((node) => node.id === linkedId);
   const availablePeople = nodes.filter(
@@ -291,7 +293,15 @@ export function RelativeControls({
           </form>
         </DialogContent>
       </Dialog>
-      <Dialog open={deleting} onOpenChange={setDeleting}>
+      <Dialog
+        open={deleting && !!personId && !isRoot}
+        onOpenChange={(open) => {
+          if (!open && !pending) {
+            setDeleting(false);
+            onDialogClose();
+          }
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Delete {personName}?</DialogTitle>

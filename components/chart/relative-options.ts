@@ -13,6 +13,7 @@ export type RelativeKind = (typeof relativeKinds)[number];
 
 export const RelativeMenuContext = createContext<{
   onAdd: (personId: string, kind: RelativeKind) => void;
+  onDelete: (personId: string) => void;
   hasParent: (personId: string, kind: RelativeKind) => boolean;
   onEdit: (personId: string) => void;
   orientation: NodeOrientation;

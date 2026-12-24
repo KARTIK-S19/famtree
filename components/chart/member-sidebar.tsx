@@ -58,6 +58,7 @@ export function MemberSidebar({
   draft,
   onEditDetails,
   onEditStory,
+  onDelete,
 }: {
   chartId: string;
   member: MemberDetails | null;
@@ -66,6 +67,7 @@ export function MemberSidebar({
   draft?: MemberDraft;
   onEditDetails: (details: DetailFields) => void;
   onEditStory: (story: string) => void;
+  onDelete?: () => void;
 }) {
   const [tab, setTab] = useState<Tab>("Details");
   const mobile = useSyncExternalStore(
@@ -145,6 +147,17 @@ export function MemberSidebar({
             {details.name || "Person"}
           </SheetTitle>
           <SheetDescription>Member profile and life history</SheetDescription>
+          {onDelete && (
+            <Button
+              type="button"
+              size="sm"
+              variant="destructive"
+              className="mt-2 self-start"
+              onClick={onDelete}
+            >
+              Delete person
+            </Button>
+          )}
         </SheetHeader>
         {member && (
           <Tabs

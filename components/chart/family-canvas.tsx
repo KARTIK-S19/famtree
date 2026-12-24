@@ -87,7 +87,7 @@ function Canvas({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [relativeRequest, setRelativeRequest] = useState<{
-    kind: RelativeKind;
+    kind: RelativeKind | "delete";
     existingPersonId?: string;
   } | null>(null);
   const router = useRouter();
@@ -183,7 +183,11 @@ function Canvas({
   };
 
   const openRelative = useCallback(
-    (personId: string, kind: RelativeKind, existingPersonId?: string) => {
+    (
+      personId: string,
+      kind: RelativeKind | "delete",
+      existingPersonId?: string,
+    ) => {
       flush();
       setSidebarOpen(false);
       setSelectedId(personId);
@@ -202,6 +206,7 @@ function Canvas({
   const nodeMenu = useMemo(
     () => ({
       onAdd: openRelative,
+      onDelete: (personId: string) => openRelative(personId, "delete"),
       onEdit: openPerson,
       orientation,
       showRootHint: nodes.length === 1 && !selectedId,
@@ -355,7 +360,12 @@ function Canvas({
             isRoot={selected?.data.isRoot ?? false}
             edges={edges}
             nodes={nodes}
-            initialKind={relativeRequest?.kind}
+            initialKind={
+              relativeRequest?.kind === "delete"
+                ? undefined
+                : relativeRequest?.kind
+            }
+            initialDeleting={relativeRequest?.kind === "delete"}
             existingPersonId={relativeRequest?.existingPersonId}
             onDialogOpen={() => {
               flush();
@@ -413,6 +423,11 @@ function Canvas({
           key={selectedId ?? "none"}
           chartId={chartId}
           member={member}
+          onDelete={
+            selected && !selected.data.isRoot
+              ? () => openRelative(selected.id, "delete")
+              : undefined
+          }
           draft={selectedId ? drafts[selectedId] : undefined}
           onEditDetails={(details) => {
             if (selectedId) editDetails(selectedId, details);
